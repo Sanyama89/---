@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>База учёта личного состава — 103 ОБ ДПС ГИБДД</title>
+<style>
+:root{
+  --bg:#eef1f6;
+  --panel:#ffffff;
+  --ink:#17223b;
+  --ink-2:#5a6478;
+  --line:#dfe4ee;
+  --navy:#16324f;
+  --navy-2:#1e4468;
+  --accent:#2f6db3;
+  --amber:#b45309;
+  --amber-bg:#fdf0dd;
+  --red:#b3261e;
+  --red-bg:#fbe9e7;
+  --orange:#c2410c;
+  --orange-bg:#fdeede;
+  --green:#157347;
+  --green-bg:#e6f4ec;
+  --gray:#64707f;
+  --gray-bg:#eef1f6;
+  --shadow:0 1px 2px rgba(22,50,79,.08),0 6px 18px rgba(22,50,79,.06);
+  --rad:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.45;
+}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+
+.topbar{
+  background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);
+  color:#fff;
+  padding:16px 22px;
+  box-shadow:var(--shadow);
+}
+.topbar .band{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:10px;
+  background:rgba(255,255,255,.12);
+  font-weight:700;font-size:20px;letter-spacing:1px;
+}
+.topbar h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
+.topbar .sub{margin:2px 0 0;color:#c3d0e2;font-size:13px}
+.topbar .who{margin-left:auto;font-size:12.5px;color:#e7eef8;display:flex;align-items:center;gap:8px}
+.who .pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 10px;border-radius:999px}
+
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 13px;border-radius:9px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);font-weight:600;font-size:13.5px;
+  transition:background .12s,box-shadow .12s;
+}
+.btn:hover{background:#f4f6fb}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#245d99}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{background:var(--red-bg);border-color:var(--red)}
+.btn svg{width:15px;height:15px;flex:none}
+
+.wrap{max-width:1280px;margin:0 auto;padding:20px 22px 60px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 20px}
+.stat{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);
+  padding:14px 16px;box-shadow:var(--shadow);
+}
+.stat .k{font-size:12.5px;color:var(--ink-2);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.stat .v{font-size:26px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:13px;font-weight:600;color:var(--ink-2)}
+.stat .tick{display:flex;align-items:center;justify-content:space-between}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+.card > .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.card > .hd h2{margin:0;font-size:16px;font-weight:700}
+.card > .hd .cnt{color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.card > .bd{padding:14px 16px}
+
+.field{display:flex;align-items:center;gap:8px;margin-left:auto}
+.field input[type=search],.field select{
+  border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;min-width:150px
+}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--ink-2);font-size:12px;text-transform:uppercase;letter-spacing:.4px;font-weight:700;background:#f7f9fc;white-space:nowrap}
+tbody tr:hover{background:#f5f8fc}
+td.num{font-variant-numeric:tabular-nums}
+.name{font-weight:600}
+.sub2{color:var(--ink-2);font-size:13px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-absence{background:var(--amber-bg);color:var(--amber)}
+.t-late{background:var(--orange-bg);color:var(--orange)}
+.t-reprimand{background:var(--red-bg);color:var(--red)}
+.t-strict{background:#fbe7e7;color:#7a1010}
+.t-notice{background:var(--orange-bg);color:#b45309}
+.t-bonus{background:var(--green-bg);color:var(--green)}
+.t-other{background:var(--gray-bg);color:var(--gray)}
+.mini{font-size:12px;color:var(--ink-2)}
+.row-btn{border:none;background:transparent;color:var(--accent);font-weight:600;font-size:13px;padding:3px 5px;border-radius:6px;margin-right:4px}
+.row-btn:hover{background:#eaf1fa}
+.row-btn.del{color:var(--red)}
+.row-btn.del:hover{background:var(--red-bg)}
+.empty{padding:26px 12px;text-align:center;color:var(--ink-2)}
+.empty .big{font-size:34px;opacity:.6;margin-bottom:6px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(14,22,38,.5);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;box-shadow:0 18px 60px rgba(0,0,0,.3);animation:pop .15s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.modal .mhd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal .mhd h3{margin:0;font-size:16px}
+.modal .mbd{padding:18px}
+.modal .mft{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+.close{background:none;border:none;font-size:22px;line-height:1;color:var(--ink-2);padding:0 4px;border-radius:6px}
+.close:hover{background:#f0f3f8}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fcol{display:flex;flex-direction:column;gap:5px}
+.fcol.full{grid-column:1/-1}
+.fcol label{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.fcol input,.fcol select,.fcol textarea{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff}
+.fcol textarea{min-height:72px;resize:vertical}
+.fcol input:focus,.fcol select:focus,.fcol textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+
+.detail-list{display:flex;flex-direction:column;max-height:50vh;overflow:auto}
+.ditem{display:flex;gap:12px;padding:11px 12px;border-bottom:1px solid var(--line);align-items:flex-start}
+.ditem:last-child{border-bottom:none}
+.ditem .ddate{width:78px;flex:none;color:var(--ink-2);font-size:13px;padding-top:2px}
+.ditem .dbody{flex:1}
+.ditem .dbody .ddesc{color:var(--ink);margin-top:2px}
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);
+  background:#17223b;color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:.2s;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:80
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.confirm-note{margin-top:10px;font-size:13px;color:var(--ink-2)}
+
+@media (max-width:720px){
+  .form-grid{grid-template-columns:1fr}
+  .who{margin-left:0;width:100%}
+  .field{margin-left:0;width:100%}
+  .field input{flex:1}
+  .card .bd{padding:8px}
+  .table-scroll{overflow-x:auto}
+}
+@media print{
+  .toolbar,.stats,.card>.hd .field,.chips,.row-btn,.no-print{display:none !important}
+  body,.card{background:#fff}
+  .card{box-shadow:none;border:none}
+  .wrap{padding:0}
+  .topbar{border-bottom:2px solid #000;color:#000}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="band">
+    <div class="badge">ГБДД</div>
+    <div>
+      <h1>База учёта личного состава</h1>
+      <p class="sub">103 отдельный батальон ДПС ГИБДД — кадровый учёт, пропуски и дисциплина</p>
+    </div>
+    <div class="who">
+      <span class="pill">Начальник</span>
+      <span class="pill">Заместитель</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn primary" data-act="add-emp">+ Добавить сотрудника</button>
+    <button class="btn" data-act="add-event">Добавить запись</button>
+    <span style="flex:1"></span>
+    <button class="btn" data-act="export">Экспорт JSON</button>
+    <button class="btn" data-act="import">Импорт</button>
+    <button class="btn" data-act="print">Печать</button>
+    <button class="btn danger no-print" data-act="clear">Очистить</button>
+  </div>
+  <input type="file" id="impFile" accept=".json,application/json" aria-label="Импорт данных из файла" style="display:none">
+</header>
+
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="Сводка"></section>
+
+  <section class="card">
+    <div class="hd">
+      <h2>Личный состав</h2>
+      <span class="cnt" id="empCount"></span>
+      <div class="field">
+        <input type="search" id="empSearch" placeholder="Поиск по ФИО, званию, должности" aria-label="Поиск сотрудников">
+      </div>
+    </div>
+    <div class="bd table-scroll">
+      <table>
+        <thead>
+          <tr><th>ФИО</th><th>Спецзвание</th><th>Должность</th><th class="num">Пропуски</th><th class="num">Взыскания</th><th class="num">Поощрения</th><th></th></tr>
+        </thead>
+        <tbody id="empBody"></tbody>
+      </table>
+      <div class="empty" id="empEmpty" hidden></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="hd">
+      <h2>Журнал событий</h2>
+      <span class="cnt" id="evCount"></span>
+      <div class="field">
+        <input type="search" id="evSearch" placeholder="Поиск по тексту" aria-label="Поиск по журналу" style="min-width:130px">
+        <select id="evEmpFilter" aria-label="Фильтр по сотруднику" style="min-width:150px"></select>
+      </div>
+    </div>
+    <div class="bd">
+      <div class="chips" id="evChips" style="margin-bottom:12px"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Дата</th><th>Сотрудник</th><th>Тип</th><th>Описание</th><th></th></tr>
+          </thead>
+          <tbody id="evBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="evEmpty" hidden></div>
+    </div>
+  </section>
+</main>
+
+<!-- Модальное окно сотрудника -->
+<div class="overlay" id="empModal" role="dialog" aria-modal="true" aria-labelledby="empModalTitle">
+  <div class="modal">
+    <div class="mhd"><h3 id="empModalTitle">Сотрудник</h3><button class="close" data-close="empModal" aria-label="Закрыть">×</button></div>
+    <div class="mbd">
+      <div class="form-grid">
+        <div class="fcol full"><label for="eFio">ФИО</label><input id="eFio" required></div>
+        <div class="fcol"><label for="eRank">Спецзвание</label><input id="eRank" placeholder="Например: старший лейтенант полиции"></div>
+        <div class="fcol"><label for="ePos">Должность</label><input id="ePos" placeholder="Например: инспектор ДПС"></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn" data-close="empModal">Отмена</button>
+      <button class="btn primary" id="empSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно события -->
+<div class="overlay" id="evModal" role="dialog" aria-modal="true" aria-labelledby="evModalTitle">
+  <div class="modal">
+    <div class="mhd"><h3 id="evModalTitle">Запись события</h3><button class="close" data-close="evModal" aria-label="Закрыть">×</button></div>
+    <div class="mbd">
+      <div class="form-grid">
+        <div class="fcol full"><label for="sevEmp">Сотрудник</label><select id="sevEmp"></select></div>
+        <div class="fcol"><label for="sevDate">Дата</label><input type="date" id="sevDate" required></div>
+        <div class="fcol"><label for="sevType">Тип события</label><select id="sevType"></select></div>
+        <div class="fcol full"><label for="sevDesc">Описание</label><textarea id="sevDesc" placeholder="Обстоятельства, № приказа, примечание"></textarea></div>
+      </div>
+    </div>
+    <div class="mft">
+      <button class="btn" data-close="evModal">Отмена</button>
+      <button class="btn primary" id="evSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно деталей сотрудника -->
+<div class="overlay" id="detModal" role="dialog" aria-modal="true" aria-labelledby="detModalTitle">
+  <div class="modal">
+    <div class="mhd"><h3 id="detModalTitle">Сотрудник</h3><button class="close" data-close="detModal" aria-label="Закрыть">×</button></div>
+    <div class="mbd">
+      <div id="detHead" style="margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="detCounts"></div>
+      <div class="detail-list" id="detList"></div>
+    </div>
+    <div class="mft">
+      <button class="btn" data-close="detModal">Закрыть</button>
+      <button class="btn primary" id="detAddEv">+ Добавить запись</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+
+var KEY = "gibdd103_db_v1";
+var mem = null;
+
+var TYPES = [
+  {id:"absence",  label:"Пропуск / неявка", cls:"t-absence"},
+  {id:"late",     label:"Опоздание",         cls:"t-late"},
+  {id:"reprimand",label:"Выговор",           cls:"t-reprimand"},
+  {id:"strict",   label:"Строгий выговор",   cls:"t-strict"},
+  {id:"notice",   label:"Замечание",         cls:"t-notice"},
+  {id:"bonus",    label:"Поощрение",         cls:"t-bonus"},
+  {id:"other",    label:"Прочее",            cls:"t-other"}
+];
+var ABSENCE = ["absence","late"];
+var PUNISH  = ["reprimand","strict","notice"];
+var INC     = ["bonus"];
+
+var state = { employees:[], events:[], filterType:"all", filterEmp:"all", searchEv:"", searchEmp:"" };
+var editEmpId=null, editEvId=null, detEmpId=null;
+
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function todayISO(){var d=new Date();return d.toISOString().slice(0,10)}
+function fmtDate(iso){if(!iso)return "";var p=iso.split("-");return p[2]+"."+p[1]+"."+p[0]}
+function typeById(id){return TYPES.filter(function(t){return t.id===id})[0]||TYPES[TYPES.length-1]}
+
+function seed(){
+  var d=todayISO();
+  var m,d2,d1;
+  function dd(off){var dt=new Date();dt.setDate(dt.getDate()-off);return dt.toISOString().slice(0,10)}
+  return {
+    employees:[
+      {id:"e1",fio:"Бойко Александр Сергеевич",   rank:"старший лейтенант полиции", pos:"командир взвода ДПС"},
+      {id:"e2",fio:"Соколов Дмитрий Викторович",   rank:"лейтенант полиции",         pos:"инспектор ДПС"},
+      {id:"e3",fio:"Котов Илья Андреевич",         rank:"младший лейтенант полиции", pos:"инспектор ДПС"}
+    ],
+    events:[
+      {id:"n1",empId:"e2",date:dd(6),type:"absence",  desc:"Не вышел на службу, объяснительная истребована"},
+      {id:"n2",empId:"e3",date:dd(4),type:"late",     desc:"Опоздание на развод, задержка 25 минут"},
+      {id:"n3",empId:"e1",date:dd(2),type:"bonus",    desc:"Благодарность за добросовестное несение службы"}
+    ]
+  };
+}
+
+function load(){
+  try{var raw=localStorage.getItem(KEY);if(raw){return JSON.parse(raw)}}
+  catch(e){if(mem)return mem}
+  return seed();
+}
+function save(){
+  var data=state;
+  try{localStorage.setItem(KEY,JSON.stringify(data));mem=null}
+  catch(e){mem=data}
+}
+
+/* ---------- TYPES for select ---------- */
+function typeOptions(sel,cur){
+  return TYPES.map(function(t){return '<option value="'+t.id+'"'+((t.id===cur)?" selected":"")+'>'+t.label+'</option>'}).join("");
+}
+
+/* ---------- render ---------- */
+function empCounts(id){
+  return state.events.reduce(function(a,e){if(e.empId!==id)return a;if(ABSENCE.indexOf(e.type)>=0)a.abs++;if(PUNISH.indexOf(e.type)>=0)a.pun++;if(INC.indexOf(e.type)>=0)a.bon++;return a},{abs:0,pun:0,bon:0});
+}
+
+function renderStats(){
+  var empNum=state.employees.length;
+  var ev=state.events;
+  var now=new Date();var ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  var monthEvents=ev.filter(function(e){return e.date.slice(0,7)===ym});
+  var monthAbs=monthEvents.filter(function(e){return ABSENCE.indexOf(e.type)>=0}).length;
+  var punAll=ev.filter(function(e){return PUNISH.indexOf(e.type)>=0});
+  var punMonth=punAll.filter(function(e){return e.date.slice(0,7)===ym}).length;
+  var bon=ev.filter(function(e){return INC.indexOf(e.type)>=0}).length;
+  var extra=function(n){return n?(" <small>("+n+" за мес.)</small>"):"<small>за месяц</small>"};
+  $("#stats").innerHTML=
+    tstat("Сотрудников",empNum,"", "var(--navy)")+
+    tstat("Пропуски / неявки",ev.filter(function(e){return ABSENCE.indexOf(e.type)>=0}).length, monthAbs,"var(--amber)")+
+    tstat("Взыскания",punAll.length, punMonth,"var(--red)")+
+    tstat("Поощрения",bon,"", "var(--green)")+
+    tstat("Событий за месяц",monthEvents.length,"", "var(--gray)");
+  function tstat(k,v,sub,color){
+    return '<div class="stat"><div class="tick"><span class="k">'+k+'</span><span class="dot" style="background:'+color+'"></span></div>'+
+      '<div class="v">'+v+' <small>'+(sub===""?"":sub)+'</small></div></div>';
+  }
+}
+
+function renderEmployees(){
+  var q=state.searchEmp.toLowerCase().trim();
+  var list=state.employees.filter(function(e){
+    if(!q)return true;
+    return (e.fio+" "+e.rank+" "+e.pos).toLowerCase().indexOf(q)>=0;
+  });
+  $("#empCount").textContent=state.employees.length+" сотрудников";
+  var body=$("#empBody");
+  $("#empEmpty").hidden=list.length!==0;
+  $("#empEmpty").innerHTML='<div class="big">👤</div>'+(q?'Нет сотрудников по запросу':'Список пуст — добавьте сотрудников');
+  body.innerHTML=list.map(function(e){
+    var c=empCounts(e.id);
+    return '<tr data-row="'+e.id+'">'+
+      '<td class="name">'+esc(e.fio)+'</td>'+
+      '<td>'+esc(e.rank||"—")+'</td>'+
+      '<td>'+esc(e.pos||"—")+'</td>'+
+      '<td class="num">'+c.abs+'</td>'+
+      '<td class="num">'+c.pun+'</td>'+
+      '<td class="num">'+c.bon+'</td>'+
+      '<td class="no-print"><button class="row-btn" data-a="stat" data-id="'+e.id+'">Скачать</button>'+
+      '<button class="row-btn" data-a="edit" data-id="'+e.id+'">Изменить</button>'+
+      '<button class="row-btn del" data-a="del" data-id="'+e.id+'">Удалить</button></td>'+
+    '</tr>';
+  }).join("");
+}
+
+function empOption(id){
+  var e=state.employees.filter(function(x){return x.id===id})[0];
+  return e?esc(e.fio):"—";
+}
+
+function renderEvents(){
+  var q=state.searchEv.toLowerCase().trim();
+  var list=state.events.filter(function(e){
+    if(state.filterType!=="all"&&e.type!==state.filterType)return false;
+    if(state.filterEmp!=="all"&&e.empId!==state.filterEmp)return false;
+    if(q&&(e.desc+" "+empOption(e.empId)+" "+typeById(e.type).label).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }).sort(function(a,b){return a.date<b.date?1:-1});
+
+  $("#evCount").textContent=state.events.length+" записей";
+  var body=$("#evBody");
+  $("#evEmpty").hidden=list.length!==0;
+  $("#evEmpty").innerHTML='<div class="big">📋</div>'+(state.events.length===0?'Журнал пуст — добавьте первую запись':'Нет записей по выбранным фильтрам');
+
+  body.innerHTML=list.map(function(e){
+    var t=typeById(e.type);
+    return '<tr>'+
+      '<td class="num" style="white-space:nowrap">'+fmtDate(e.date)+'</td>'+
+      '<td class="name">'+empOption(e.empId)+'</td>'+
+      '<td><span class="tag '+t.cls+'">'+esc(t.label)+'</span></td>'+
+      '<td>'+esc(e.desc||"—")+'</td>'+
+      '<td class="no-print"><button class="row-btn" data-a="editev" data-id="'+e.id+'">Изменить</button>'+
+      '<button class="row-btn del" data-a="delev" data-id="'+e.id+'">Удалить</button></td>'+
+    '</tr>';
+  }).join("");
+}
+
+function renderChips(){
+  var total=state.events.length;
+  var chips=[{id:"all",label:"Все",n:total}].concat(TYPES.map(function(t){
+    return {id:t.id,label:t.label,n:state.events.filter(function(e){return e.type===t.id}).length,cls:t.cls};
+  }));
+  $("#evChips").innerHTML=chips.map(function(c){
+    return '<button class="chip'+(state.filterType===c.id?" on":"")+'" data-t="'+c.id+'">'+
+      (c.cls?'<span class="cdot" style="background:'+((c.cls==='t-absence')?'#b45309':(c.cls==='t-late')?'#c2410c':(c.cls==='t-reprimand')?'#b3261e':(c.cls==='t-strict')?'#7a1010':(c.cls==='t-notice')?'#b45309':(c.cls==='t-bonus')?'#157347':'#64707f')+'"></span>':'')+
+      esc(c.label)+' <span class="mini">'+c.n+'</span></button>';
+  }).join("");
+}
+
+function renderEmpFilter(){
+  var cur=state.filterEmp;
+  var opts='<option value="all">Все сотрудники</option>'+state.employees.map(function(e){
+    return '<option value="'+e.id+'"'+((e.id===cur)?" selected":"")+'>'+esc(e.fio)+'</option>';
+  }).join("");
+  $("#evEmpFilter").innerHTML=opts;
+}
+
+function render(){
+  renderStats();renderEmployees();renderEvents();renderChips();renderEmpFilter();
+  $("#sevEmp").innerHTML=state.employees.map(function(e){return '<option value="'+e.id+'">'+esc(e.fio)+'</option>'}).join("");
+}
+
+/* ---------- modals ---------- */
+function openModal(id){var m=document.getElementById(id);m.classList.add("open");var f=m.querySelector("input,select,textarea");if(f)setTimeout(function(){f.focus()},40)}
+function closeModal(id){var m=document.getElementById(id);if(m)m.classList.remove("open")}
+document.querySelectorAll('[data-close]').forEach(function(b){
+  b.addEventListener("click",function(){closeModal(b.getAttribute("data-close"))});
+});
+document.querySelectorAll(".overlay").forEach(function(o){
+  o.addEventListener("click",function(e){if(e.target===o)closeModal(o.id)});
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll(".overlay.open").forEach(function(o){o.classList.remove("open")})});
+
+function openEmp(id){
+  var e=state.employees.filter(function(x){return x.id===id})[0];
+  if(!e){editEmpId=null;$("#eFio").value="";$("#eRank").value="";$("#ePos").value="";}
+  else{editEmpId=id;$("#eFio").value=e.fio;$("#eRank").value=e.rank||"";$("#ePos").value=e.pos||"";}
+  $("#empModalTitle").textContent=editEmpId?"Изменить сотрудника":"Добавить сотрудника";
+  openModal("empModal");
+}
+
+function openEv(id){
+  editEvId=id;
+  var e=id?state.events.filter(function(x){return x.id===id})[0]:null;
+  $("#sevEmp").value=e?e.empId:(detEmpId||state.employees[0]?.id||"");
+  $("#sevDate").value=e?e.date:todayISO();
+  $("#sevType").innerHTML=typeOptions(null,e?e.type:"absence");
+  $("#sevDesc").value=e?e.desc:"";
+  $("#evModalTitle").textContent=id?"Изменить запись":"Добавить запись";
+  openModal("evModal");
+}
+
+function showDet(id){
+  detEmpId=id;
+  var e=state.employees.filter(function(x){return x.id===id})[0];
+  if(!e)return;
+  $("#detModalTitle").textContent=e.fio;
+  $("#detHead").innerHTML='<div class="name" style="font-size:16px">'+esc(e.fio)+'</div><div class="sub2">'+
+    esc(e.rank||"—")+' · '+esc(e.pos||"—")+'</div>';
+  var evs=state.events.filter(function(x){return x.empId===id}).sort(function(a,b){return a.date<b.date?1:-1});
+  var c=empCounts(id);
+  $("#detCounts").innerHTML=
+    '<span class="tag t-absence" style="pointer-events:none">Пропуски '+c.abs+'</span>'+
+    '<span class="tag t-reprimand" style="pointer-events:none">Взыскания '+c.pun+'</span>'+
+    '<span class="tag t-bonus" style="pointer-events:none">Поощрения '+c.bon+'</span>';
+  $("#detList").innerHTML=evs.length?evs.map(function(x){
+    var t=typeById(x.type);
+    return '<div class="ditem"><div class="ddate">'+fmtDate(x.date)+'</div><div style="flex:1">'+
+      '<span class="tag '+t.cls+'">'+esc(t.label)+'</span>'+
+      '<div class="ddesc">'+esc(x.desc||"")+'</div></div>'+
+      '<button class="row-btn del" data-a="delev" data-id="'+x.id+'">Удалить</button></div>';
+  }).join(""):'<div class="empty" style="border:none">Записей пока нет</div>';
+  openModal("detModal");
+}
+
+/* ---------- actions ---------- */
+function saveEmp(){
+  var fio=$("#eFio").value.trim();
+  if(!fio){toast("Укажите ФИО сотрудника");return}
+  if(editEmpId){
+    var e=state.employees.filter(function(x){return x.id===editEmpId})[0];
+    if(e){e.fio=fio;e.rank=$("#eRank").value.trim();e.pos=$("#ePos").value.trim();}
+  }else{
+    state.employees.push({id:uid(),fio:fio,rank:$("#eRank").value.trim(),pos:$("#ePos").value.trim()});
+  }
+  save();render();closeModal("empModal");toast("Сотрудник сохранён");
+}
+
+function saveEv(){
+  var eid=$("#sevEmp").value,date=$("#sevDate").value,type=$("#sevType").value,desc=$("#sevDesc").value.trim();
+  if(!eid){toast("Выберите сотрудника");return}
+  if(!date){toast("Укажите дату");return}
+  if(editEvId){
+    var e=state.events.filter(function(x){return x.id===editEvId})[0];
+    if(e){e.empId=eid;e.date=date;e.type=type;e.desc=desc;}
+  }else{
+    state.events.push({id:uid(),empId:eid,date:date,type:type,desc:desc});
+  }
+  save();render();closeModal("evModal");renderDetIfOpen();toast("Запись сохранена");
+}
+
+function renderDetIfOpen(){
+  if(detEmpId&&state.employees.some(function(e){return e.id===detEmpId}))showDet(detEmpId);
+}
+
+function delEmp(id){
+  var e=state.employees.filter(function(x){return x.id===id})[0];
+  if(!e)return;
+  if(!confirm("Удалить сотрудника «"+e.fio+"»? Все его записи также будут удалены."))return;
+  state.employees=state.employees.filter(function(x){return x.id!==id});
+  state.events=state.events.filter(function(x){return x.empId!==id});
+  if(detEmpId===id)detEmpId=null;
+  save();render();toast("Сотрудник удалён");
+}
+
+function downloadStat(id){
+  var e=state.employees.filter(function(x){return x.id===id})[0];
+  if(!e)return;
+  var evs=state.events.filter(function(x){return x.empId===id}).sort(function(a,b){return a.date<b.date?1:-1});
+  var c=empCounts(id);
+  var rows=evs.map(function(x){
+    var t=typeById(x.type);
+    return '<tr><td style="padding:8px 10px;border-bottom:1px solid #e2e6ee;white-space:nowrap">'+fmtDate(x.date)+'</td>'+
+      '<td style="padding:8px 10px;border-bottom:1px solid #e2e6ee;white-space:nowrap">'+esc(t.label)+'</td>'+
+      '<td style="padding:8px 10px;border-bottom:1px solid #e2e6ee">'+esc(x.desc||"—")+'</td></tr>';
+  }).join("");
+  if(!rows)rows='<tr><td colspan="3" style="padding:16px 10px;text-align:center;color:#5a6478">Записей нет</td></tr>';
+  var today=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  var html='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'+
+    '<meta name="viewport" content="width=device-width, initial-scale=1">'+
+    '<title>'+esc(e.fio)+' — карточка учёта</title>'+
+    '<style>body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#17223b;margin:0;background:#eef1f6}'+
+    '.card{max-width:720px;margin:20px auto;background:#fff;border:1px solid #dfe4ee;border-radius:12px;padding:26px;box-shadow:0 2px 10px rgba(22,50,79,.06)}'+
+    'h1{font-size:20px;margin:0 0 2px}.rank{color:#5a6478;margin:0 0 18px}.unit{color:#2f6db3;font-size:13px;font-weight:600}'+
+    '.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}.box{flex:1;min-width:120px;padding:12px 14px;border-radius:10px;background:#f5f8fc;border:1px solid #e2e6ee}'+
+    '.box .k{font-size:11px;text-transform:uppercase;color:#5a6478;font-weight:700}.box .v{font-size:22px;font-weight:800;margin-top:2px}'+
+    '.sep{border:none;border-top:1px solid #dfe4ee;margin:18px 0}h2{font-size:15px;margin:0 0 10px}'+
+    'table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12px;text-transform:uppercase;color:#5a6478;border-bottom:2px solid #dfe4ee;padding:6px 10px}'+
+    '.foot{color:#5a6478;font-size:12px;margin-top:18px}'+
+    '@media print{body{background:#fff}.card{margin:0;box-shadow:none;border:none}}'+
+    '</style></head><body><div class="card">'+
+    '<div class="unit">103 отдельный батальон ДПС ГИБДД — карточка учёта</div>'+
+    '<h1>'+esc(e.fio)+'</h1>'+
+    '<p class="rank">'+esc(e.rank||"—")+' · '+esc(e.pos||"—")+'</p>'+
+    '<div class="stats">'+
+      '<div class="box"><div class="k">Пропуски / неявки</div><div class="v">'+c.abs+'</div></div>'+
+      '<div class="box" style="border-left:4px solid #b3261e"><div class="k">Взыскания</div><div class="v">'+c.pun+'</div></div>'+
+      '<div class="box" style="border-left:4px solid #157347"><div class="k">Поощрения</div><div class="v">'+c.bon+'</div></div>'+
+    '</div>'+
+    '<hr class="sep"><h2>История событий</h2>'+
+    '<table><thead><tr><th style="padding:6px 10px">Дата</th><th style="padding:6px 10px">Тип</th><th style="padding:6px 10px">Описание</th></tr></thead>'+
+    '<tbody>'+rows+'</tbody></table>'+
+    '<p class="foot">Выписка сформирована '+today+' из базы учёта личного состава 103 ОБ ДПС ГИБДД.</p>'+
+    '</div></body></html>';
+
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=(e.fio.replace(/\s+/g,"_")+"_vyborka.html");
+  document.body.appendChild(a);a.click();a.remove();
+  toast("Карточка сотрудника скачана");
+}
+
+function delEv(id){
+  if(!confirm("Удалить эту запись?"))return;
+  state.events=state.events.filter(function(x){return x.id!==id});
+  save();render();renderDetIfOpen();toast("Запись удалена");
+}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+/* ---------- export / import / print ---------- */
+function doExport(){
+  var data={exported:new Date().toISOString(),unit:"103 отдельный батальон ДПС ГИБДД",employees:state.employees,events:state.events};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="baza-gibdd-103-"+todayISO()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("Файл JSON выгружен");
+}
+function doImport(file){
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var d=JSON.parse(r.result);
+      if(!Array.isArray(d.employees)||!Array.isArray(d.events))throw new Error("bad");
+      state.employees=d.employees;state.events=d.events;
+      save();render();toast("Данные импортированы");
+    }catch(e){toast("Не удалось прочитать файл: некорректный JSON")}
+  };
+  r.readAsText(file);
+}
+function doClear(){
+  if(!confirm("Полностью очистить все данные базы? Действие нельзя отменить."))return;
+  state={employees:[],events:[],filterType:"all",filterEmp:"all",searchEv:"",searchEmp:""};
+  save();render();toast("База очищена");
+}
+
+/* ---------- toast ---------- */
+var toastTimer=null;
+function toast(msg){
+  var t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600);
+}
+
+/* ---------- events wiring ---------- */
+$("#empSave").addEventListener("click",saveEmp);
+$("#evSave").addEventListener("click",saveEv);
+$("#detAddEv").addEventListener("click",function(){openEv(null)});
+
+document.querySelector(".toolbar").addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var act=b.getAttribute("data-act");
+  if(act==="add-emp")openEmp(null);
+  else if(act==="add-event")openEv(null);
+  else if(act==="export")doExport();
+  else if(act==="import")$("#impFile").click();
+  else if(act==="print")window.print();
+  else if(act==="clear")doClear();
+});
+$("#impFile").addEventListener("change",function(e){if(e.target.files[0])doImport(e.target.files[0]);e.target.value=""});
+
+$("#empSearch").addEventListener("input",function(e){state.searchEmp=e.target.value;renderEmployees()});
+$("#evSearch").addEventListener("input",function(e){state.searchEv=e.target.value;renderEvents()});
+$("#evEmpFilter").addEventListener("change",function(e){state.filterEmp=e.target.value;renderEvents()});
+$("#evChips").addEventListener("click",function(e){
+  var c=e.target.closest("[data-t]");if(!c)return;
+  state.filterType=c.getAttribute("data-t");render();renderChips();
+});
+
+$("#empBody").addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");
+  var tr=e.target.closest("tr[data-row]");
+  if(b){
+    e.stopPropagation();
+    var a=b.getAttribute("data-a"),id=b.getAttribute("data-id");
+    if(a==="edit")openEmp(id);
+    else if(a==="del")delEmp(id);
+    else if(a==="stat")downloadStat(id);
+    return;
+  }
+  if(tr)showDet(tr.getAttribute("data-row"));
+});
+$("#evBody").addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");if(!b)return;
+  var a=b.getAttribute("data-a"),id=b.getAttribute("data-id");
+  if(a==="editev")openEv(id);
+  else if(a==="delev")delEv(id);
+});
+$("#detList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");if(!b)return;
+  if(b.getAttribute("data-a")==="delev")delEv(b.getAttribute("data-id"));
+});
+
+/* ---------- init ---------- */
+state=load();
+state.filterType="all";state.filterEmp="all";state.searchEv="";state.searchEmp="";
+render();
+})();
+</script>
+</body>
+</html>
